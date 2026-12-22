@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cine_connect/widgets/cine_connect_message_box.dart';
 import 'package:cine_connect/theme/runtime_theme.dart';
 import 'package:cine_connect/data/cine_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -81,12 +82,7 @@ class _ProductionServicesScreenState extends State<ProductionServicesScreen> {
   Future<void> _openRegistration() async {
     if (!Supabase.instance.isInitialized ||
         Supabase.instance.client.auth.currentUser == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please sign in to Cine Connect before registering a service.'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      CineConnectMessageBox.show(context, message: 'Please sign in to Cine Connect before registering a service.', type: CineConnectMessageType.warning);
       return;
     }
 
