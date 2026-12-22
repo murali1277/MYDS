@@ -2791,7 +2791,7 @@ class _ProfessionalProfileDetailsScreenState
       return;
     }
 
-    await CcProfileShareSheet.show(
+    await CcProfileShareSheet.open(
       context,
       profileId: profileId,
       name: _name,
