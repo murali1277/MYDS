@@ -6937,6 +6937,8 @@ class _DirectMessagingSheetState extends State<DirectMessagingSheet> {
                                     Supabase.instance.client.auth.currentUser?.id ?? '';
                                 final isMe =
                                     (msg['sender_id'] ?? '').toString() == currentUserId;
+                                final hasPersistedId =
+                                    (msg['id'] ?? '').toString().isNotEmpty;
                                 final body = (msg['message_text'] ?? '').toString();
 
                                 return Align(
@@ -6973,7 +6975,7 @@ class _DirectMessagingSheetState extends State<DirectMessagingSheet> {
                                             fontSize: 12.5,
                                           ),
                                         ),
-                                        if (isMe)
+                                        if (isMe && hasPersistedId)
                                           Padding(
                                             padding: const EdgeInsets.only(
                                               top: 4,
