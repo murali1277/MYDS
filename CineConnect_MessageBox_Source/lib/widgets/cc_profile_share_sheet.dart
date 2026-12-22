@@ -2,6 +2,7 @@ import 'package:cine_connect/widgets/cc_signed_image.dart';
 import 'dart:convert';
 import '../theme/runtime_theme.dart';
 import 'package:flutter/material.dart';
+import 'cine_connect_message_box.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:share_plus/share_plus.dart';
@@ -130,8 +131,7 @@ class _CcProfileShareSheetState extends State<CcProfileShareSheet> {
 
   void _notify(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 4)));
+    CineConnectMessageBox.show(context, message: message, duration: const Duration(seconds: 4));
   }
 
   Future<void> _copy() async {
