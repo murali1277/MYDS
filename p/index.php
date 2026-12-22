@@ -159,11 +159,14 @@ function ccProjectThumbnail(array $row):string {
  return '';
 }
 function socialLink($x):string{if(!is_string($x)||!filter_var($x,FILTER_VALIDATE_URL))return '';return strtolower(parse_url($x,PHP_URL_SCHEME)??'')==='https'?$x:'';}
-$title=$p?$name.' | '.$primary.' — Cine Connect':'Profile unavailable — Cine Connect';
-$desc=$p?$primary.' · '.$loc.'. Discover verified talent, showreels and filmography on Cine Connect.':'This profile is not available';
+$socialCraft=implode(' · ',array_values(array_unique(array_filter(array_merge([$primaryCraftHeading],$secondaryCraftHeadings)))));
+$socialTitle=$socialCraft!==''?$socialCraft:'Film Professional';
+$title=$p?$name.' | '.$socialTitle.' — Cine Connect':'Profile unavailable — Cine Connect';
+$desc=$p?'Professional profile of '.$name.' on Cine Connect'.($socialCraft!==''?' — '.$socialCraft:'').($loc!==''?' · '.$loc:'').'. Explore showreels, filmography and professional work.':'This profile is not available';
+$ogImage=$p&&!empty($m['profile_photo'])&&($ccIsDev||!empty($m['media_base']))?'https://www.cineconnect.cc'.mediaLink($id,'photo'):'https://www.cineconnect.cc/p/og-default.png';
 ?>
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#120a18"><link rel="icon" type="image/x-icon" href="/p/favicon.ico?v=35"><link rel="icon" type="image/png" sizes="32x32" href="/p/favicon-32.png?v=35"><link rel="icon" type="image/png" sizes="192x192" href="/p/favicon-192.png?v=35"><link rel="apple-touch-icon" sizes="180x180" href="/p/apple-touch-icon.png?v=35"><meta name="cc-profile-release" content="DirectorsCut-Showreel-R7"><title><?=e($title)?></title><meta name="description" content="<?=e($desc)?>">
-<?php if($p):?><meta property="og:type" content="profile"><meta property="og:title" content="<?=e($title)?>"><meta property="og:description" content="<?=e($desc)?>"><meta property="og:url" content="<?=e($url)?>"><meta property="og:image" content="<?=e(!empty($m['profile_photo'])&&($ccIsDev||!empty($m['media_base']))?'https://www.cineconnect.cc'.mediaLink($id,'photo'):'https://www.cineconnect.cc/p/og-default.png')?>"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="<?=e($url)?>"><?php else:?><meta name="robots" content="noindex,nofollow"><?php endif; ?>
+<?php if($p):?><meta property="og:type" content="profile"><meta property="og:site_name" content="Cine Connect"><meta property="og:locale" content="en_IN"><meta property="og:title" content="<?=e($title)?>"><meta property="og:description" content="<?=e($desc)?>"><meta property="og:url" content="<?=e($url)?>"><meta property="og:image" content="<?=e($ogImage)?>"><meta property="og:image:secure_url" content="<?=e($ogImage)?>"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="<?=e($title)?>"><meta name="twitter:description" content="<?=e($desc)?>"><meta name="twitter:image" content="<?=e($ogImage)?>"><link rel="canonical" href="<?=e($url)?>"><?php else:?><meta name="robots" content="noindex,nofollow"><?php endif; ?>
 <!-- Cine Connect typography: UI = Inter, display name = Cinzel. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
