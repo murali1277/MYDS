@@ -1255,9 +1255,11 @@ class _FeaturePageState extends State<FeaturePage> {
                         : table == null
                             ? '${_tx('common.explore_prefix', 'Explore')} ${widget.title}'
                             : '${widget.title} Members',
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
+                    style: TextStyle(
+                      fontSize: widget.title == 'Messages' ? 25 : 17,
+                      fontWeight: widget.title == 'Messages'
+                          ? FontWeight.bold
+                          : FontWeight.w700,
                       color: Colors.white,
                     ),
                   ),
