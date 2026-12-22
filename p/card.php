@@ -34,7 +34,7 @@ function cc_card_font(bool $bold=false): ?string {
         '/usr/share/fonts/truetype/roboto/Roboto-Bold.ttf','/usr/share/fonts/truetype/roboto/unhinted/RobotoTTF/Roboto-Bold.ttf',
         '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf','/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf'
     ]:[
-        $base.'Roboto-Regular.ttf',__DIR__.'/../assets/cc_theme_fonts/roboto/Roboto.ttf',
+        $base.'Roboto-Regular.ttf',$base.'Roboto.ttf',__DIR__.'/../assets/cc_theme_fonts/roboto/Roboto.ttf',
         '/usr/share/fonts/truetype/roboto/Roboto-Regular.ttf','/usr/share/fonts/truetype/roboto/unhinted/RobotoTTF/Roboto-Regular.ttf',
         '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf','/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf'
     ];
@@ -84,7 +84,8 @@ function cc_card_draw_verified($im,int $cx,int $cy,int $r,int $green,int $dark):
         $a=deg2rad($i*30);
         imagefilledellipse($im,(int)round($cx+cos($a)*($r-2)),(int)round($cy+sin($a)*($r-2)),13,13,$green);
     }
-    imagefilledellipse($im,$cx,$cy,$r*1.55,$r*1.55,$green);
+    $sealSize=(int)round($r*1.55);
+    imagefilledellipse($im,$cx,$cy,$sealSize,$sealSize,$green);
     imagesetthickness($im,5);
     imageline($im,$cx-11,$cy,$cx-3,$cy+8,$dark);
     imageline($im,$cx-3,$cy+8,$cx+13,$cy-10,$dark);
