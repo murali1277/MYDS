@@ -93,7 +93,7 @@ class CineConnectMessageBox extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFF21182D),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: _accent.withValues(alpha: 0.42)),
+          border: Border.all(color: _accent.withOpacity(0.42)),
           boxShadow: const [
             BoxShadow(
               color: Color(0x55000000),
@@ -110,7 +110,7 @@ class CineConnectMessageBox extends StatelessWidget {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: _accent.withValues(alpha: 0.13),
+                color: _accent.withOpacity(0.13),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(_icon, color: _accent, size: 21),
