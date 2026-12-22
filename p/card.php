@@ -54,10 +54,16 @@ function cc_card_fit(string $text,int $maxWidth,int $start,int $min,?string $fon
     return $min;
 }
 function cc_card_crop($source,int $width,int $height) {
+    // Cover the square frame and crop equally from all four sides.
+    // The source crop's exact midpoint is aligned with the circle's midpoint.
     $sw=imagesx($source);$sh=imagesy($source);if($sw<1||$sh<1)return null;
-    $scale=max($width/$sw,$height/$sh);$cw=(int)round($width/$scale);$ch=(int)round($height/$scale);
+    $scale=max($width/$sw,$height/$sh);
+    $cropW=max(1,min($sw,(int)floor($width/$scale)));
+    $cropH=max(1,min($sh,(int)floor($height/$scale)));
+    $srcX=(int)floor(($sw-$cropW)/2);
+    $srcY=(int)floor(($sh-$cropH)/2);
     $out=imagecreatetruecolor($width,$height);
-    imagecopyresampled($out,$source,0,0,(int)(($sw-$cw)/2),(int)(($sh-$ch)/2),$width,$height,$cw,$ch);
+    imagecopyresampled($out,$source,0,0,$srcX,$srcY,$width,$height,$cropW,$cropH);
     return $out;
 }
 function cc_card_round_rect($im,int $x1,int $y1,int $x2,int $y2,int $r,int $color): void {
@@ -68,15 +74,18 @@ function cc_card_round_rect($im,int $x1,int $y1,int $x2,int $y2,int $r,int $colo
     imagefilledellipse($im,$x1+$r,$y2-$r,$r*2,$r*2,$color);
     imagefilledellipse($im,$x2-$r,$y2-$r,$r*2,$r*2,$color);
 }
-function cc_card_draw_logo($im,int $x,int $y,int $purple,int $white,?string $bold): void {
-    // Compact clapperboard mark, matching the reference card's top-left lockup.
-    cc_card_round_rect($im,$x,$y+14,$x+54,$y+52,5,$purple);
-    imagefilledpolygon($im,[$x+3,$y+12,$x+12,$y-2,$x+58,$y-2,$x+49,$y+12],4,$purple);
-    for($i=0;$i<3;$i++){
-        $sx=$x+12+$i*14;
-        imageline($im,$sx,$y+1,$sx+7,$y+10,$white);
+function cc_card_draw_logo($im,int $x,int $y,int $white,?string $bold,string $logoPath): void {
+    // Use the exact official app icon; never redraw or approximate its overlapping C artwork.
+    if(is_file($logoPath)&&is_readable($logoPath)&&function_exists('imagecreatefrompng')){
+        $logo=@imagecreatefrompng($logoPath);
+        if($logo){
+            $size=62;
+            imagealphablending($im,true);
+            imagecopyresampled($im,$logo,$x,$y-5,0,0,$size,$size,imagesx($logo),imagesy($logo));
+            imagedestroy($logo);
+        }
     }
-    cc_card_write($im,'CINE CONNECT',$x+72,$y+35,29,$white,$bold);
+    cc_card_write($im,'CINE CONNECT',$x+76,$y+35,29,$white,$bold);
 }
 function cc_card_draw_verified($im,int $cx,int $cy,int $r,int $green,int $dark): void {
     // Scalloped verification seal with a clear checkmark.
@@ -137,7 +146,7 @@ cc_card_round_rect($im,24,24,$W-24,$H-24,39,imagecolorallocate($im,32,15,48));
 cc_card_round_rect($im,31,31,$W-31,$H-31,34,imagecolorallocate($im,93,48,121));
 
 $regular=cc_card_font(false);$bold=cc_card_font(true);
-cc_card_draw_logo($im,82,82,$purpleBright,$white,$bold);
+cc_card_draw_logo($im,82,82,$white,$bold,__DIR__.'/ccconnect_app.png');
 
 // Portrait: round crop with a blue-violet disc behind it.
 $photoBytes=false;
