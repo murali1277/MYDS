@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:cine_connect/features/media/cc_external_showreel.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
+import 'package:cine_connect/widgets/cine_connect_message_box.dart';
 import 'profile_membership_screen.dart';
 import '../services/profile_premium_api.dart';
 import 'package:flutter/services.dart';
@@ -520,9 +521,7 @@ class _ProfessionalProfileDetailsScreenState
     } catch (e) {
       debugPrint('Failed to launch URL $uri: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not open link: $rawUrl')),
-        );
+        CineConnectMessageBox.show(context, message: 'Unable to open this link. Please check the link and try again.', type: CineConnectMessageType.error);
       }
     }
   }
@@ -839,17 +838,11 @@ class _ProfessionalProfileDetailsScreenState
         details: details.text,
       );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Report sent to Cine Connect moderation.')),
-        );
+        CineConnectMessageBox.show(context, message: 'Report sent to Cine Connect moderation.', type: CineConnectMessageType.success);
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Unable to send the report. Please try again.')),
-        );
+        CineConnectMessageBox.show(context, message: 'Unable to send the report. Please try again.', type: CineConnectMessageType.error);
       }
     } finally {
       details.dispose();
@@ -886,16 +879,11 @@ class _ProfessionalProfileDetailsScreenState
     try {
       await cineRepo.blockUser(blockedUserId);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile blocked.')),
-      );
+      CineConnectMessageBox.show(context, message: 'Profile blocked.', type: CineConnectMessageType.success);
       Navigator.of(context).maybePop();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Unable to block this profile. Please try again.')),
-        );
+        CineConnectMessageBox.show(context, message: 'Unable to block this profile. Please try again.', type: CineConnectMessageType.error);
       }
     }
   }
@@ -2785,8 +2773,7 @@ class _ProfessionalProfileDetailsScreenState
       });
     } catch (error) {
       if (mounted)
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not update follow status: $error')));
+        CineConnectMessageBox.show(context, message: 'Unable to update follow status. Please try again.', type: CineConnectMessageType.error);
     }
   }
 
@@ -2794,8 +2781,7 @@ class _ProfessionalProfileDetailsScreenState
     await Clipboard.setData(
         ClipboardData(text: 'Cine Connect profile: $_name'));
     if (mounted)
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Profile details copied to clipboard.')));
+      CineConnectMessageBox.show(context, message: 'Profile details copied to clipboard.', type: CineConnectMessageType.success);
   }
 
   // ---------------- Hero ----------------
@@ -3062,11 +3048,7 @@ class _ProfessionalProfileDetailsScreenState
                               }
                             } catch (e) {
                               if (mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                      content: Text(
-                                          'Could not update follow status: $e')),
-                                );
+                                CineConnectMessageBox.show(context, message: 'Unable to update follow status. Please try again.', type: CineConnectMessageType.error);
                               }
                             }
                           }
@@ -3645,14 +3627,7 @@ class _ProfessionalProfileDetailsScreenState
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          _tx('professional_profile.film_video_unavailable',
-              'No video is linked to this project yet.'),
-        ),
-      ),
-    );
+    CineConnectMessageBox.show(context, message: _tx('professional_profile.film_video_unavailable', 'No video is linked to this project yet.'), type: CineConnectMessageType.information);
   }
 
   Widget _filmFallbackTile(bool hasVideo) {
@@ -4211,9 +4186,7 @@ class _ProfessionalProfileDetailsScreenState
         item['media_storage_key'] ?? item['storage_key'] ?? item['asset_id'];
     final url = _assetUrl(storageKey);
     if (url.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('This media is currently unavailable.')),
-      );
+      CineConnectMessageBox.show(context, message: 'This media is currently unavailable.', type: CineConnectMessageType.warning);
       return;
     }
     final title = (item['title'] ?? (isVideo ? 'Video' : 'Image')).toString();
@@ -6784,21 +6757,11 @@ class _DirectMessagingSheetState extends State<DirectMessagingSheet> {
 
       if (!mounted) return;
       if (!success) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not send message. Please check your network connection.'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        CineConnectMessageBox.show(context, message: 'Could not send message. Please check your network connection.', type: CineConnectMessageType.error);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error: $e'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        CineConnectMessageBox.show(context, message: 'Unable to send your message. Please try again.', type: CineConnectMessageType.error);
       }
     } finally {
       if (mounted) setState(() => _sending = false);
