@@ -18,6 +18,7 @@ import 'package:cine_connect/screens/movie_player_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:cine_connect/widgets/cine_connect_app_header.dart';
 import 'package:cine_connect/widgets/cc_signed_image.dart';
+import 'package:cine_connect/widgets/cc_profile_share_sheet.dart';
 import 'package:cine_connect/widgets/cc_v4_video_poster.dart';
 
 // CC_V4_HLS_PROFILE_V1: Always mint a record-bound playback ticket before
@@ -2778,10 +2779,27 @@ class _ProfessionalProfileDetailsScreenState
   }
 
   Future<void> _shareProfile() async {
-    await Clipboard.setData(
-        ClipboardData(text: 'Cine Connect profile: $_name'));
-    if (mounted)
-      CineConnectMessageBox.show(context, message: 'Profile details copied to clipboard.', type: CineConnectMessageType.success);
+    final profileId = _profileOwnerId;
+    if (profileId.isEmpty) {
+      if (mounted) {
+        CineConnectMessageBox.show(
+          context,
+          message: 'This profile cannot be shared right now.',
+          type: CineConnectMessageType.error,
+        );
+      }
+      return;
+    }
+
+    await CcProfileShareSheet.show(
+      context,
+      profileId: profileId,
+      name: _name,
+      craft: _craft,
+      location: _location,
+      verified: _isVerified,
+      photoUrls: _heroPhotoUrls,
+    );
   }
 
   // ---------------- Hero ----------------
