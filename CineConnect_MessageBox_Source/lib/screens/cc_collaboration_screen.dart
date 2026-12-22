@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cine_connect/widgets/cine_connect_message_box.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 import '../widgets/cine_connect_app_header.dart';
@@ -15,8 +16,8 @@ String _s(dynamic value) => value?.toString() ?? '';
 Future<int> ccUnreadCollaborationCount() async {final v=await _db.rpc('cc_unread_collaboration_count');return (v as num).toInt();}
 String get _uid => _db.auth.currentUser?.id ?? '';
 String _status(dynamic v) => _s(v).replaceAll('_', ' ');
-void _notice(BuildContext context, String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
-void _error(BuildContext context, Object e) { debugPrint('CC collaboration: $e'); _notice(context,'Unable to complete the request. Please retry.'); }
+void _notice(BuildContext context, String text) => CineConnectMessageBox.show(context, message: text);
+void _error(BuildContext context, Object e) { debugPrint('CC collaboration: $e'); CineConnectMessageBox.show(context, message: 'Unable to complete the request. Please retry.', type: CineConnectMessageType.error); }
 Widget _panelBox(Widget child) => Builder(builder: (context) => Container(margin: const EdgeInsets.only(bottom:12),padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:RuntimeTheme.paint(context,_panel,'surface'),borderRadius:BorderRadius.circular(RuntimeTheme.radius(context,16)),border:Border.all(color:RuntimeTheme.paint(context,_border,'border'))),child:Material(type:MaterialType.transparency,child:child)));
 Widget _heading(String title, String subtitle) => Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontSize:25,fontWeight:FontWeight.bold)),const SizedBox(height:6),Text(subtitle,style:const TextStyle(color:Colors.white70)),const SizedBox(height:18)]);
 Widget _warning() => _panelBox(const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[Icon(Icons.gpp_maybe_outlined,color:Colors.amber),SizedBox(width:8),Expanded(child:Text('Zero tolerance for misconduct',style:TextStyle(fontWeight:FontWeight.bold,color:Colors.amber)))]),SizedBox(height:8),Text('Misuse, fraud, harassment, exploitation or unlawful conduct may result in a permanent lifetime ban from Cine Connect and legal action where applicable.')]));
@@ -146,7 +147,7 @@ class _CcCollaborationFormState extends State<CcCollaborationForm> {
       if (widget.editing != null) Navigator.pop(context, true);
     } catch (e) {
       debugPrint('Publish collaboration error: $e');
-      if (mounted) _notice(context, 'Could not publish collaboration call: $e');
+      if (mounted) CineConnectMessageBox.show(context, message: 'Could not publish collaboration call. Please check your details and try again.', type: CineConnectMessageType.error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

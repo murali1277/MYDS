@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:cine_connect/widgets/cine_connect_message_box.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class NotificationsScreen extends StatefulWidget {
@@ -202,16 +203,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           .select('id');
       await _load();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${(deleted as List).length} read notification(s) cleared. Unread notifications were kept.')),
-        );
+        CineConnectMessageBox.show(context, message: '${(deleted as List).length} read notification(s) cleared. Unread notifications were kept.', type: CineConnectMessageType.success);
       }
     } catch (_) {
       if (mounted) {
         await _load();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Unable to clear read notifications. Please retry.')),
-        );
+        CineConnectMessageBox.show(context, message: 'Unable to clear read notifications. Please retry.', type: CineConnectMessageType.error);
       }
     } finally {
       if (mounted) setState(() => _clearing = false);
@@ -225,9 +222,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     if (callback != null) {
       callback(category.destination);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Unable to open ${category.destination} from here.')),
-      );
+      CineConnectMessageBox.show(context, message: 'Unable to open ${category.destination} from here.', type: CineConnectMessageType.warning);
     }
   }
 

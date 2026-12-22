@@ -9,6 +9,7 @@ import 'package:uuid/uuid.dart';
 import 'package:cine_connect/data/cc_image_optimizer.dart';
 
 import 'package:flutter/material.dart';
+import 'package:cine_connect/widgets/cine_connect_message_box.dart';
 import '../theme/runtime_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -1934,7 +1935,7 @@ class _ProfessionalProfileFormPageState
       }
       if (!mounted) return;
       final message = '$added image(s) prepared locally. Upload occurs only when you save.';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      CineConnectMessageBox.show(context, message: message, type: CineConnectMessageType.success);
       if (failed > 0) setState(() => error = '$failed image(s) could not be optimized to 300 KB. Select smaller valid JPEG, PNG or WebP images.');
     } catch (_) {
       if (mounted) setState(() => error = 'Image selection failed. Please try again.');
@@ -2278,7 +2279,7 @@ class _ProfessionalProfileFormPageState
           ? 'Profile published.' : publicationIntent == 'hidden'
           ? 'Profile hidden.' : publicationIntent == 'draft'
           ? 'Draft saved.' : 'Profile information saved.';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      CineConnectMessageBox.show(context, message: message, type: CineConnectMessageType.success);
       if (widget.onSaved != null) {
         // Parent usually closes this editor. If it remains mounted, require
         // a fresh load before another save so new project IDs cannot be lost.
@@ -2630,7 +2631,7 @@ class _ProfessionalProfileFormPageState
         _mediaStorageKey(row).isNotEmpty || media.any((m) =>
           m['media_type'] == 'video' && m['credit_index'] == index)) return false;
     if ((row['title'] as TextEditingController).text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter the project title first.')));
+      CineConnectMessageBox.show(context, message: 'Enter the project title first.', type: CineConnectMessageType.warning);
       return false;
     }
     setState(() {
@@ -3012,11 +3013,7 @@ else
     final titleController = (creditRow['title'] as TextEditingController?);
     final projectTitle = titleController?.text.trim() ?? '';
     if (projectTitle.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Enter the project title before adding its video.'),
-        ),
-      );
+      CineConnectMessageBox.show(context, message: 'Enter the project title before adding its video.', type: CineConnectMessageType.warning);
       return;
     }
 
@@ -3036,10 +3033,7 @@ else
     }).toList();
 
     if (creditVideos.length >= _maxVideosPerProject) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Only one video is allowed per experience/project.')),
-      );
+      CineConnectMessageBox.show(context, message: 'Only one video is allowed per experience/project.', type: CineConnectMessageType.warning);
       return;
     }
 
@@ -3103,9 +3097,7 @@ else
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to upload video: $e')),
-        );
+        CineConnectMessageBox.show(context, message: 'Unable to upload the video. Please check your connection and try again.', type: CineConnectMessageType.error);
       }
     } finally {
       if (mounted) setState(() => uploadingMedia = false);
@@ -3259,9 +3251,7 @@ else
      if (isVideo && localPath.isNotEmpty) {
        if (!await File(localPath).exists()) {
          if (!mounted) return;
-         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-           content: Text('Local preview expired. Choose the video again.'),
-         ));
+         CineConnectMessageBox.show(context, message: 'Local preview expired. Choose the video again.', type: CineConnectMessageType.warning);
          return;
        }
      } else if (isVideo && playbackKind != null) {

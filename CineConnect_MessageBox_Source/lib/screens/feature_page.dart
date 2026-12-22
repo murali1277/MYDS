@@ -1,6 +1,7 @@
 import 'package:cine_connect/widgets/cc_signed_image.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:cine_connect/widgets/cine_connect_message_box.dart';
 import 'package:cine_connect/theme/runtime_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -832,15 +833,7 @@ class _FeaturePageState extends State<FeaturePage> {
   Future<void> _onRegisterPressed() async {
     final user = Supabase.instance.client.auth.currentUser;
     if (user == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_tx(
-            'professional_profile.sign_in_required',
-            'Please sign in before creating a professional profile.',
-          )),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      CineConnectMessageBox.show(context, message: _tx('professional_profile.sign_in_required', 'Please sign in before creating a professional profile.'), type: CineConnectMessageType.warning);
       return;
     }
 

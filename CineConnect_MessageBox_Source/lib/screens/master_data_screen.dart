@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cine_connect/widgets/cine_connect_message_box.dart';
 import '../theme/runtime_theme.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -70,7 +71,12 @@ class _MasterDataScreenState extends State<MasterDataScreen>
 
   void _message(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    final type = message.startsWith('Could not')
+        ? CineConnectMessageType.error
+        : message.endsWith('saved.')
+            ? CineConnectMessageType.success
+            : CineConnectMessageType.information;
+    CineConnectMessageBox.show(context, message: message, type: type);
   }
 
   Future<void> _editCraft([Map<String, dynamic>? row]) async {
@@ -153,7 +159,7 @@ class _MasterDataScreenState extends State<MasterDataScreen>
         _message('Craft saved.');
         if (mounted) setState(() {});
       } catch (e) {
-        _message('Could not save craft: $e');
+        _message('Could not save craft. Please check the details and try again.');
       }
     }
     key.dispose(); name.dispose(); iconKey.dispose(); mediaKey.dispose(); allSort.dispose(); homeSort.dispose();
@@ -205,7 +211,7 @@ class _MasterDataScreenState extends State<MasterDataScreen>
         _message('Movie saved.');
         if (mounted) setState(() {});
       } catch (e) {
-        _message('Could not save movie: $e');
+        _message('Could not save movie. Please check the details and try again.');
       }
     }
     title.dispose(); slug.dispose(); thumb.dispose(); hls.dispose(); sort.dispose();
@@ -215,14 +221,14 @@ class _MasterDataScreenState extends State<MasterDataScreen>
     try {
       await _db.from('crafts').update({'is_active': row['is_active'] != true, 'updated_at': DateTime.now().toUtc().toIso8601String()}).eq('craft_key', row['craft_key']);
       if (mounted) setState(() {});
-    } catch (e) { _message('Could not update craft: $e'); }
+    } catch (e) { _message('Could not update craft. Please try again.'); }
   }
 
   Future<void> _toggleMovie(Map<String, dynamic> row) async {
     try {
       await _db.from('movies').update({'is_published': row['is_published'] != true}).eq('id', row['id']);
       if (mounted) setState(() {});
-    } catch (e) { _message('Could not update movie: $e'); }
+    } catch (e) { _message('Could not update movie. Please try again.'); }
   }
 
   @override

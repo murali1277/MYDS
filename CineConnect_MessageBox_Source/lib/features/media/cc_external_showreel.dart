@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:flutter/material.dart';
+import 'package:cine_connect/widgets/cine_connect_message_box.dart';
 import 'package:flutter/services.dart' show PlatformException, SystemChrome, SystemUiMode, DeviceOrientation;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:video_player/video_player.dart';
@@ -316,7 +317,7 @@ class _ResolvedInstagramState extends State<_ResolvedInstagram> {
           try {
             if (await launchUrl(Uri.parse(widget.item.url), mode: LaunchMode.externalApplication)) return;
           } catch (_) {}
-          if (context.mounted) ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(content: Text('Could not open Instagram.')));
+          if (context.mounted) CineConnectMessageBox.show(context, message: 'Could not open Instagram.', type: CineConnectMessageType.error);
         }, child: const Text('Open on Instagram')),
       ]);
     }

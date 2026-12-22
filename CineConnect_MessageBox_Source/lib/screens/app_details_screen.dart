@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:cine_connect/widgets/cine_connect_message_box.dart';
 import 'package:http/http.dart' as http;
 import 'package:open_filex/open_filex.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -289,9 +290,7 @@ class _AppDetailsScreenState extends State<AppDetailsScreen> {
         setState(() {
           _statusMessage = 'You are already using the latest version.';
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Cine Connect is up to date.')),
-        );
+        CineConnectMessageBox.show(context, message: 'Cine Connect is up to date.', type: CineConnectMessageType.success);
         return;
       }
 
@@ -323,27 +322,16 @@ class _AppDetailsScreenState extends State<AppDetailsScreen> {
           _statusMessage =
               'Could not open the installer. Allow "Install unknown apps" for Cine Connect, then tap Update Version again.';
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Installer message: ${result.message}'),
-            duration: const Duration(seconds: 8),
-          ),
-        );
+        CineConnectMessageBox.show(context, message: 'The installer could not be opened. Allow "Install unknown apps" for Cine Connect, then try again.', type: CineConnectMessageType.warning, duration: const Duration(seconds: 8));
       }
     } catch (error) {
       debugPrint('Cine Connect APK update failed: ${error.runtimeType}');
       if (!mounted) return;
       setState(() {
-        _statusMessage = 'Update failed: $error';
+        _statusMessage = 'Unable to update Cine Connect. Please try again.';
         _downloadProgress = null;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Could not update Cine Connect: $error'),
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 8),
-        ),
-      );
+      CineConnectMessageBox.show(context, message: 'Unable to update Cine Connect. Please check your connection and try again.', type: CineConnectMessageType.error, duration: const Duration(seconds: 8));
     } finally {
       if (mounted) {
         setState(() {

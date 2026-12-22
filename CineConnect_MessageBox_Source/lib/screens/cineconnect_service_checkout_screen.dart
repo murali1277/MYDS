@@ -5,6 +5,7 @@
 //   CineConnectServiceCheckoutScreen(serviceTypeId: serviceTypeUuid)));
 
 import 'package:flutter/material.dart';
+import 'package:cine_connect/widgets/cine_connect_message_box.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
@@ -46,12 +47,10 @@ class _CineConnectServiceCheckoutScreenState
     _loadPlans();
   }
 
-  void _showMessage(String message) {
+  void _showMessage(String message, {CineConnectMessageType type = CineConnectMessageType.information}) {
     if (!mounted) return;
     setState(() => _message = message);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-    );
+    CineConnectMessageBox.show(context, message: message, type: type);
   }
 
   Future<void> _loadPlans() async {
@@ -87,7 +86,7 @@ class _CineConnectServiceCheckoutScreenState
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() { _loading = false; _message = e.toString().replaceFirst('Bad state: ', ''); });
+      setState(() { _loading = false; _message = 'Unable to load service plans. Please check your connection and try again.'; });
     }
   }
 
@@ -151,7 +150,7 @@ class _CineConnectServiceCheckoutScreenState
         'theme': {'color': '#8B20F5'},
       });
     } catch (e) {
-      _showMessage('Unable to open Razorpay: ${e.toString().replaceFirst('Bad state: ', '')}');
+      _showMessage('Unable to open secure checkout. Please try again.', type: CineConnectMessageType.error);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
