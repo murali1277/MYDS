@@ -1,6 +1,7 @@
 import 'package:cine_connect/widgets/cc_signed_image.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:cine_connect/widgets/cine_connect_message_box.dart';
 import 'package:cine_connect/theme/runtime_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
