@@ -84,43 +84,42 @@ class _CcCollaborationFormState extends State<CcCollaborationForm> {
     }
     setState(() => _busy = true);
     try {
-      final String oppId = widget.editing != null
-          ? _s(widget.editing!['id'])
-          : const Uuid().v4();
-
-      final payload = <String, dynamic>{
-        'id': oppId,
-        'opportunity_name': _title.text.trim(),
-        'lead_craft_key': _lead,
-        'project_type_id': _project,
-        'compensation_id': _comp,
-        'preferred_location': _city.text.trim(),
-        'brief_desc': _brief.text.trim(),
-        'terms_version_id': m.terms!['id'],
-        'created_by': uid,
-        'status': 'published',
-        'published_at': DateTime.now().toUtc().toIso8601String(),
-      };
-
+      late final String oppId;
       if (widget.editing == null) {
-        // The database requires a stable request UUID for idempotency.
-        payload['request_id'] = _request;
-        await _db.from('opportunities').insert(payload);
-      } else {
-        await _db.from('opportunities').update(payload).eq('id', oppId);
-      }
-
-      if (_crafts.isNotEmpty) {
-        try {
-          await _db.from('opportunity_crafts').delete().eq('opportunity_id', oppId);
-          final craftRows = _crafts.map((c) => {
-            'opportunity_id': oppId,
-            'craft_key': c,
-          }).toList();
-          await _db.from('opportunity_crafts').insert(craftRows);
-        } catch (e) {
-          debugPrint('opportunity_crafts note: $e');
+        final result = await _db.rpc(
+          'cc_publish_collaboration',
+          params: {
+            'p_title': _title.text.trim(),
+            'p_lead': _lead,
+            'p_project': _project,
+            'p_comp': _comp,
+            'p_city': _city.text.trim(),
+            'p_brief': _brief.text.trim(),
+            'p_crafts': _crafts.toList(),
+            'p_terms': m.terms!['id'],
+            'p_request': _request,
+          },
+        );
+        oppId = _s(result);
+        if (oppId.isEmpty) {
+          throw StateError('The collaboration publisher returned no opportunity ID.');
         }
+      } else {
+        oppId = _s(widget.editing!['id']);
+        await _db.rpc(
+          'cc_edit_collaboration',
+          params: {
+            'p_id': oppId,
+            'p_title': _title.text.trim(),
+            'p_lead': _lead,
+            'p_project': _project,
+            'p_comp': _comp,
+            'p_city': _city.text.trim(),
+            'p_brief': _brief.text.trim(),
+            'p_crafts': _crafts.toList(),
+            'p_terms': m.terms!['id'],
+          },
+        );
       }
 
       try {
