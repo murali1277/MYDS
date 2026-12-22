@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/cine_connect_message_box.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data/cine_repository.dart';
@@ -29,18 +30,12 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
   Future<void> _openPrivacyPolicy() async {
     final uri = Uri.tryParse(_privacyPolicyUrl);
     if (uri == null || uri.scheme != 'https') {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('The privacy policy link is not configured.'),
-        ),
-      );
+      CineConnectMessageBox.show(context, message: 'The privacy policy link is not configured.', type: CineConnectMessageType.warning);
       return;
     }
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication) &&
         mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Unable to open the privacy policy.')),
-      );
+      CineConnectMessageBox.show(context, message: 'Unable to open the privacy policy.', type: CineConnectMessageType.error);
     }
   }
 
@@ -75,20 +70,10 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
     try {
       await cineRepo.requestAccountDeletion(reason: _reason.text);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-              'Deletion request received. We will confirm when processing is complete.'),
-        ),
-      );
+      CineConnectMessageBox.show(context, message: 'Deletion request received. We will confirm when processing is complete.', type: CineConnectMessageType.success);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-              'We could not submit the deletion request. Please try again.'),
-        ),
-      );
+      CineConnectMessageBox.show(context, message: 'We could not submit the deletion request. Please try again.', type: CineConnectMessageType.error);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
