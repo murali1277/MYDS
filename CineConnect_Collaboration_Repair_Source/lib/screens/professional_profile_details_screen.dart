@@ -19,6 +19,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:cine_connect/widgets/cine_connect_app_header.dart';
 import 'package:cine_connect/widgets/cc_signed_image.dart';
 import 'package:cine_connect/widgets/cc_v4_video_poster.dart';
+import 'package:cine_connect/widgets/cc_profile_share_sheet.dart';
 
 // CC_V4_HLS_PROFILE_V1: Always mint a record-bound playback ticket before
 // initiating professional video playback. No original MP4 downgrade.
@@ -2778,10 +2779,31 @@ class _ProfessionalProfileDetailsScreenState
   }
 
   Future<void> _shareProfile() async {
-    await Clipboard.setData(
-        ClipboardData(text: 'Cine Connect profile: $_name'));
-    if (mounted)
-      CineConnectMessageBox.show(context, message: 'Profile details copied to clipboard.', type: CineConnectMessageType.success);
+    if (!mounted) return;
+    final profileId = (_profile['user_id'] ??
+            widget.profile?['user_id'] ??
+            widget.profile?['id'] ??
+            _profile['id'] ??
+            '')
+        .toString()
+        .trim();
+    if (profileId.isEmpty) {
+      CineConnectMessageBox.show(
+        context,
+        message: 'Unable to identify this profile for sharing. Please refresh and try again.',
+        type: CineConnectMessageType.error,
+      );
+      return;
+    }
+    await CcProfileShareSheet.open(
+      context,
+      profileId: profileId,
+      name: _name,
+      craft: _craft,
+      location: _location,
+      verified: _isVerified,
+      photoUrls: _heroPhotoUrls,
+    );
   }
 
   // ---------------- Hero ----------------
