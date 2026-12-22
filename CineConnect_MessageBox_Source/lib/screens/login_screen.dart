@@ -5,6 +5,7 @@ import 'cine_membership_selection_screen.dart';
 import '../services/profile_premium_api.dart';
 
 import 'package:flutter/material.dart';
+import 'package:cine_connect/widgets/cine_connect_message_box.dart';
 import '../theme/runtime_theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:crypto/crypto.dart';
@@ -193,10 +194,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> signInWithApple() async {
     if (busy) return;
     if (defaultTargetPlatform != TargetPlatform.iOS) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Apple Sign-In is available on iOS devices.')),
-      );
+      CineConnectMessageBox.show(context, message: 'Apple Sign-In is available on iOS devices.', type: CineConnectMessageType.warning);
       return;
     }
 
@@ -438,11 +436,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         alignment: Alignment.centerRight,
                         child: TextButton(
                           onPressed: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                  content: Text(
-                                      'Password reset link sent to your email.')),
-                            );
+                            CineConnectMessageBox.show(context, message: 'Password reset link sent to your email.', type: CineConnectMessageType.success);
                           },
                           child: Text(
                             'Forgot Password?',
@@ -567,11 +561,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         // Facebook
                         InkWell(
                           onTap: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                  content:
-                                      Text('Facebook Sign-In coming soon.')),
-                            );
+                            CineConnectMessageBox.show(context, message: 'Facebook Sign-In coming soon.', type: CineConnectMessageType.information);
                           },
                           borderRadius: BorderRadius.circular(14),
                           child: Container(
