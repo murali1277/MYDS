@@ -201,7 +201,6 @@ class _FeaturePageState extends State<FeaturePage> {
   String? _homeServicesError;
   List<Map<String, dynamic>> allCraftCatalog = [];
   bool loading = false;
-  bool _messageSearchExpanded = false;
   String error = '';
   RealtimeChannel? _inboxMessagesChannel;
   String? _inboxMessagesUserId;
@@ -1249,35 +1248,20 @@ class _FeaturePageState extends State<FeaturePage> {
             const SizedBox(height: 16),
             Row(
               children: [
-                if (widget.title != 'Messages')
-                  Expanded(
-                    child: Text(
-                      table == null
-                          ? '${_tx('common.explore_prefix', 'Explore')} ${widget.title}'
-                          : '${widget.title} Members',
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                  )
-                else
-                  const Spacer(),
-                if (widget.title == 'Messages')
-                  IconButton(
-                    tooltip: _messageSearchExpanded ? 'Close search' : 'Search messages',
-                    onPressed: () {
-                      setState(() {
-                        _messageSearchExpanded = !_messageSearchExpanded;
-                        if (!_messageSearchExpanded) search.clear();
-                      });
-                    },
-                    icon: Icon(
-                      _messageSearchExpanded ? Icons.close : Icons.search,
+                Expanded(
+                  child: Text(
+                    widget.title == 'Messages'
+                        ? 'Messages'
+                        : table == null
+                            ? '${_tx('common.explore_prefix', 'Explore')} ${widget.title}'
+                            : '${widget.title} Members',
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
                       color: Colors.white,
                     ),
                   ),
+                ),
                 IconButton(
                   tooltip: 'Refresh',
                   onPressed: load,
@@ -1285,16 +1269,15 @@ class _FeaturePageState extends State<FeaturePage> {
                 ),
               ],
             ),
-            if (widget.title == 'Messages' && _messageSearchExpanded)
+            if (widget.title == 'Messages')
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.only(top: 12, bottom: 10),
                 child: TextField(
                   controller: search,
-                  autofocus: true,
                   onChanged: (_) => setState(() {}),
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
-                    hintText: 'Search conversations or messages',
+                    hintText: 'search sender by Name, Craft, Location',
                     hintStyle: const TextStyle(color: Colors.white54),
                     prefixIcon: const Icon(Icons.search, color: Colors.white70),
                     suffixIcon: search.text.isEmpty
