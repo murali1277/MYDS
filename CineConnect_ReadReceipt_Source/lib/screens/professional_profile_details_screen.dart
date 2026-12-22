@@ -6620,6 +6620,36 @@ class _DirectMessagingSheetState extends State<DirectMessagingSheet> {
             }
           },
         )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.update,
+          schema: 'public',
+          table: 'user_messages',
+          callback: (payload) {
+            final row = Map<String, dynamic>.from(payload.newRecord);
+            final senderId = (row['sender_id'] ?? '').toString();
+            final receiverId = (row['receiver_id'] ?? '').toString();
+            if (!mounted ||
+                senderId != currentUserId ||
+                receiverId != widget.targetUserId) {
+              return;
+            }
+
+            final messageId = (row['id'] ?? '').toString();
+            if (messageId.isEmpty) return;
+
+            final isRead = row['is_read'] == true;
+            setState(() {
+              final messageIndex = _messages.indexWhere(
+                (message) => (message['id'] ?? '').toString() == messageId,
+              );
+              if (messageIndex < 0) return;
+              _messages[messageIndex] = {
+                ..._messages[messageIndex],
+                'is_read': isRead,
+              };
+            });
+          },
+        )
         .subscribe();
 
     // Push delivery creates cc_notifications asynchronously.
@@ -6930,12 +6960,34 @@ class _DirectMessagingSheetState extends State<DirectMessagingSheet> {
                                         bottomRight: Radius.circular(isMe ? 2 : 12),
                                       ),
                                     ),
-                                    child: Text(
-                                      body,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 12.5,
-                                      ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment: isMe
+                                          ? CrossAxisAlignment.end
+                                          : CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          body,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 12.5,
+                                          ),
+                                        ),
+                                        if (isMe)
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 4,
+                                              right: 1,
+                                            ),
+                                            child: Icon(
+                                              Icons.done_all_rounded,
+                                              size: 14,
+                                              color: msg['is_read'] == true
+                                                  ? const Color(0xFFD6AE63)
+                                                  : const Color(0xFFB8B2C2),
+                                            ),
+                                          ),
+                                      ],
                                     ),
                                   ),
                                 );
