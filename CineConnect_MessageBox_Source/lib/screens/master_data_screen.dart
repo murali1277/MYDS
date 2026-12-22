@@ -71,7 +71,12 @@ class _MasterDataScreenState extends State<MasterDataScreen>
 
   void _message(String message) {
     if (!mounted) return;
-    CineConnectMessageBox.show(context, message: message);
+    final type = message.startsWith('Could not')
+        ? CineConnectMessageType.error
+        : message.endsWith('saved.')
+            ? CineConnectMessageType.success
+            : CineConnectMessageType.information;
+    CineConnectMessageBox.show(context, message: message, type: type);
   }
 
   Future<void> _editCraft([Map<String, dynamic>? row]) async {
