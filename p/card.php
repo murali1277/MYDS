@@ -156,18 +156,41 @@ if(!empty($manifest['profile_photo']) && function_exists('curl_init')) {
     $type=(string)curl_getinfo($ch,CURLINFO_CONTENT_TYPE);curl_close($ch);
     if($status===200&&is_string($bytes)&&strlen($bytes)>0&&strlen($bytes)<12000000&&str_starts_with($type,'image/'))$photoBytes=$bytes;
 }
-$photo=imagecreatetruecolor(260,300);
-imagefill($photo,0,0,$deep);
+// Render the profile portrait into a transparent 260px circular crop.
+$photo=imagecreatetruecolor(260,260);
+imagealphablending($photo,false);
+imagesavealpha($photo,true);
+$transparent=imagecolorallocatealpha($photo,0,0,0,127);
+imagefill($photo,0,0,$transparent);
+
 if(is_string($photoBytes)) {
     $source=@imagecreatefromstring($photoBytes);
-    if($source){$crop=cc_card_crop($source,260,300);if($crop){imagecopy($photo,$crop,0,0,0,0,260,300);imagedestroy($crop);}imagedestroy($source);}
+    if($source){
+        $crop=cc_card_crop($source,260,260);
+        if($crop){imagecopy($photo,$crop,0,0,0,0,260,260);imagedestroy($crop);}
+        imagedestroy($source);
+    }
 } else {
-    $silhouette=imagecolorallocate($photo,92,58,115);
-    imagefilledellipse($photo,130,100,92,92,$silhouette);
-    imagefilledellipse($photo,130,300,220,220,$silhouette);
+    $silhouette=imagecolorallocatealpha($photo,92,58,115,0);
+    imagefilledellipse($photo,130,92,92,92,$silhouette);
+    imagefilledellipse($photo,130,258,220,190,$silhouette);
 }
-imagecopy($im,$photo,78,205,0,0,260,300);
-imagerectangle($im,77,204,339,506,$gold);
+
+// Make the four corners transparent so the portrait displays as a true circle.
+$transparentPixel=imagecolorallocatealpha($photo,0,0,0,127);
+$radiusSquared=130*130;
+for($py=0;$py<260;$py++){
+    for($px=0;$px<260;$px++){
+        $dx=$px-129.5;$dy=$py-129.5;
+        if(($dx*$dx)+($dy*$dy)>$radiusSquared){
+            imagesetpixel($photo,$px,$py,$transparentPixel);
+        }
+    }
+}
+
+imagealphablending($im,true);
+imagecopy($im,$photo,78,225,0,0,260,260);
+imageellipse($im,208,355,262,262,$gold);
 imagedestroy($photo);
 
 $textX=390;
