@@ -15,12 +15,12 @@ enum CineConnectMessageType { success, error, warning, information }
 class CineConnectMessageBox extends StatelessWidget {
   const CineConnectMessageBox({
     super.key,
-    required this.title,
+    this.title,
     required this.message,
     this.type = CineConnectMessageType.information,
   });
 
-  final String title;
+  final String? title;
   final String message;
   final CineConnectMessageType type;
 
@@ -50,9 +50,22 @@ class CineConnectMessageBox extends StatelessWidget {
     }
   }
 
+  static String _defaultTitle(CineConnectMessageType type) {
+    switch (type) {
+      case CineConnectMessageType.success:
+        return 'Success';
+      case CineConnectMessageType.error:
+        return 'Something went wrong';
+      case CineConnectMessageType.warning:
+        return 'Please note';
+      case CineConnectMessageType.information:
+        return 'Cine Connect';
+    }
+  }
+
   static void show(
     BuildContext context, {
-    required String title,
+    String? title,
     required String message,
     CineConnectMessageType type = CineConnectMessageType.information,
     Duration duration = const Duration(seconds: 4),
@@ -84,11 +97,11 @@ class CineConnectMessageBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final foreground = theme.colorScheme.onSurface;
+    final heading = title ?? _defaultTitle(type);
     return Semantics(
       liveRegion: true,
       container: true,
-      label: '$title. $message',
+      label: '${title ?? _defaultTitle(type)}. $message',
       child: Container(
         decoration: BoxDecoration(
           color: const Color(0xFF21182D),
@@ -122,7 +135,7 @@ class CineConnectMessageBox extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    title,
+                    heading,
                     style: theme.textTheme.titleSmall?.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
@@ -139,6 +152,15 @@ class CineConnectMessageBox extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+            const SizedBox(width: 4),
+            IconButton(
+              tooltip: 'Dismiss message',
+              visualDensity: VisualDensity.compact,
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              padding: EdgeInsets.zero,
+              onPressed: () => ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar(),
+              icon: const Icon(Icons.close_rounded, color: Color(0xFFBEB2C9), size: 18),
             ),
           ],
         ),
