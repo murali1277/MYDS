@@ -5,6 +5,7 @@
 //   CineConnectServiceCheckoutScreen(serviceTypeId: serviceTypeUuid)));
 
 import 'package:flutter/material.dart';
+import 'package:cine_connect/widgets/cine_connect_message_box.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
@@ -49,9 +50,7 @@ class _CineConnectServiceCheckoutScreenState
   void _showMessage(String message) {
     if (!mounted) return;
     setState(() => _message = message);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-    );
+    CineConnectMessageBox.show(context, message: message);
   }
 
   Future<void> _loadPlans() async {
