@@ -30,7 +30,7 @@ function cc_card_text(array $data,string $key,string $fallback=''): string {
 function cc_card_font(bool $bold=false): ?string {
     $base=__DIR__.'/fonts/';
     $files=$bold?[
-        $base.'Roboto-Bold.ttf',__DIR__.'/../assets/cc_theme_fonts/roboto/Roboto-Bold.ttf',
+        $base.'Roboto-Bold.ttf',$base.'Roboto.ttf',__DIR__.'/../assets/cc_theme_fonts/roboto/Roboto-Bold.ttf',__DIR__.'/../assets/cc_theme_fonts/roboto/Roboto.ttf',
         '/usr/share/fonts/truetype/roboto/Roboto-Bold.ttf','/usr/share/fonts/truetype/roboto/unhinted/RobotoTTF/Roboto-Bold.ttf',
         '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf','/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf'
     ]:[
