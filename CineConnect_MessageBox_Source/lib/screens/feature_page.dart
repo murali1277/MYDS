@@ -833,15 +833,7 @@ class _FeaturePageState extends State<FeaturePage> {
   Future<void> _onRegisterPressed() async {
     final user = Supabase.instance.client.auth.currentUser;
     if (user == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_tx(
-            'professional_profile.sign_in_required',
-            'Please sign in before creating a professional profile.',
-          )),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      CineConnectMessageBox.show(context, message: _tx('professional_profile.sign_in_required', 'Please sign in before creating a professional profile.'), type: CineConnectMessageType.warning);
       return;
     }
 
