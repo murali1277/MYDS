@@ -2279,7 +2279,7 @@ class _ProfessionalProfileFormPageState
           ? 'Profile published.' : publicationIntent == 'hidden'
           ? 'Profile hidden.' : publicationIntent == 'draft'
           ? 'Draft saved.' : 'Profile information saved.';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      CineConnectMessageBox.show(context, message: message, type: CineConnectMessageType.success);
       if (widget.onSaved != null) {
         // Parent usually closes this editor. If it remains mounted, require
         // a fresh load before another save so new project IDs cannot be lost.
